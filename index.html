@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arzoo — Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { inter: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { black: '#050505', dark: '#0a0a0a', gray: '#171717', light: '#e5e5e5' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: #050505; color: #fff; overflow-x: hidden; }
+        ::selection { background: #7c3aed; color: #fff; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        .bg-grain {
+            position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* Keyframes */
+        @keyframes fadeUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeLeft { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes fadeRight { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes scaleIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+        @keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
+        @keyframes floatSlow { 0%,100%{ transform:translateY(0) rotate(0deg); } 50%{ transform:translateY(-8px) rotate(3deg); } }
+        @keyframes pulseGlow { 0%,100%{ box-shadow:0 0 20px rgba(124,58,237,0.15); } 50%{ box-shadow:0 0 50px rgba(124,58,237,0.35); } }
+        @keyframes marquee { 0%{ transform:translateX(0); } 100%{ transform:translateX(-50%); } }
+        @keyframes spinSlow { from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+        @keyframes shimmer { 0%{ background-position:-200% 0; } 100%{ background-position:200% 0; } }
+        @keyframes blobMorph { 0%,100%{ border-radius:60% 40% 30% 70%/60% 30% 70% 40%; } 50%{ border-radius:30% 60% 70% 40%/50% 60% 30% 60%; } }
+        @keyframes drawBorder { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
+        @keyframes typewriter { from{ width:0; } to{ width:100%; } }
+        @keyframes blinkCaret { 0%,100%{ border-color:#7c3aed; } 50%{ border-color:transparent; } }
+        @keyframes countUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+        .anim-fade-up { animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) forwards; opacity:0; }
+        .anim-fade-left { animation: fadeLeft 0.9s cubic-bezier(0.16,1,0.3,1) forwards; opacity:0; }
+        .anim-fade-right { animation: fadeRight 0.9s cubic-bezier(0.16,1,0.3,1) forwards; opacity:0; }
+        .anim-scale { animation: scaleIn 0.7s cubic-bezier(0.16,1,0.3,1) forwards; opacity:0; }
+        .anim-float { animation: float 5s ease-in-out infinite; }
+        .anim-float-slow { animation: floatSlow 7s ease-in-out infinite; }
+        .anim-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+        .anim-marquee { animation: marquee 25s linear infinite; }
+        .anim-spin-slow { animation: spinSlow 25s linear infinite; }
+        .anim-blob { animation: blobMorph 8s ease-in-out infinite; }
+
+        .d1{animation-delay:.1s} .d2{animation-delay:.2s} .d3{animation-delay:.3s}
+        .d4{animation-delay:.4s} .d5{animation-delay:.5s} .d6{animation-delay:.6s}
+        .d7{animation-delay:.7s} .d8{animation-delay:.8s} .d9{animation-delay:.9s}
+
+        /* Scroll Reveal */
+        .rv { opacity:0; transform:translateY(35px); transition: all 0.9s cubic-bezier(0.16,1,0.3,1); }
+        .rv-l { opacity:0; transform:translateX(-35px); transition: all 0.9s cubic-bezier(0.16,1,0.3,1); }
+        .rv-r { opacity:0; transform:translateX(35px); transition: all 0.9s cubic-bezier(0.16,1,0.3,1); }
+        .rv-s { opacity:0; transform:scale(0.88); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+        .rv.on, .rv-l.on, .rv-r.on, .rv-s.on { opacity:1; transform:none; }
+
+        /* Glass */
+        .glass { background:rgba(23,23,23,0.6); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.07); }
+        .glass-hover { transition: border-color 0.4s, box-shadow 0.4s; }
+        .glass-hover:hover { border-color:rgba(124,58,237,0.3); box-shadow:0 0 40px rgba(124,58,237,0.08); }
+
+        /* Gradients */
+        .text-grad { background:linear-gradient(135deg,#fff 0%,#a3a3a3 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .text-grad-purple { background:linear-gradient(135deg,#7c3aed 0%,#06b6d4 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .text-grad-warm { background:linear-gradient(135deg,#f472b6 0%,#7c3aed 50%,#06b6d4 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+        /* Hero image */
+        .hero-img { filter:grayscale(100%) contrast(1.2); transition:filter 0.8s ease, transform 0.8s ease; }
+        .hero-img:hover { filter:grayscale(0%) contrast(1); transform:scale(1.04); }
+
+        /* Card lift */
+        .card-lift { transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.4s, box-shadow 0.4s; }
+        .card-lift:hover { transform:translateY(-8px); }
+
+        /* Nav link */
+        .nav-link { position:relative; }
+        .nav-link::after { content:''; position:absolute; bottom:-4px; left:50%; width:0; height:1.5px; background:linear-gradient(90deg,#7c3aed,#06b6d4); transition:all 0.3s ease; transform:translateX(-50%); border-radius:2px; }
+        .nav-link:hover::after, .nav-link.active::after { width:100%; }
+
+        /* Skill ring */
+        .skill-ring { transition: stroke-dashoffset 1.8s cubic-bezier(0.16,1,0.3,1); }
+
+        /* Shimmer button */
+        .btn-shimmer { position:relative; overflow:hidden; }
+        .btn-shimmer::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent); background-size:200% 100%; animation:shimmer 3s ease-in-out infinite; }
+
+        /* Mobile menu */
+        .mob-menu { transform:translateY(-100%); opacity:0; transition:all 0.5s cubic-bezier(0.16,1,0.3,1); pointer-events:none; }
+        .mob-menu.open { transform:translateY(0); opacity:1; pointer-events:all; }
+
+        /* Toast */
+        .toast { transform:translateY(80px) scale(0.95); opacity:0; transition:all 0.5s cubic-bezier(0.16,1,0.3,1); }
+        .toast.show { transform:translateY(0) scale(1); opacity:1; }
+
+        /* Cursor */
+        .cur-dot { width:6px; height:6px; background:#7c3aed; border-radius:50%; position:fixed; pointer-events:none; z-index:99999; transition:transform 0.08s ease; mix-blend-mode:difference; }
+        .cur-ring { width:36px; height:36px; border:1.5px solid rgba(124,58,237,0.4); border-radius:50%; position:fixed; pointer-events:none; z-index:99998; transition:all 0.12s ease; }
+        @media(max-width:768px){ .cur-dot,.cur-ring{display:none;} }
+
+        /* Image overlay */
+        .img-overlay { background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.2) 50%,transparent 100%); }
+
+        /* Stagger children */
+        .stagger > * { opacity:0; transform:translateY(20px); transition: all 0.6s cubic-bezier(0.16,1,0.3,1); }
+        .stagger.on > *:nth-child(1){ transition-delay:0ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(2){ transition-delay:100ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(3){ transition-delay:200ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(4){ transition-delay:300ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(5){ transition-delay:400ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(6){ transition-delay:500ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(7){ transition-delay:600ms; opacity:1; transform:none; }
+        .stagger.on > *:nth-child(8){ transition-delay:700ms; opacity:1; transform:none; }
+    </style>
+</head>
+<body class="font-inter">
+    <div class="bg-grain"></div>
+    <div class="cur-dot" id="cDot"></div>
+    <div class="cur-ring" id="cRing"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast fixed bottom-8 left-1/2 -translate-x-1/2 z-[10000] glass rounded-2xl px-6 py-4 flex items-center gap-3 shadow-2xl">
+        <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+            <span class="iconify text-green-400" data-icon="lucide:check" data-width="16"></span>
+        </div>
+        <span id="toastMsg" class="text-sm font-medium text-white">Message sent!</span>
+    </div>
+
+    <!-- ============ NAVBAR ============ -->
+    <nav id="nav" class="fixed top-0 left-0 right-0 z-[1000] transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#hero" class="relative z-50 text-2xl font-bold tracking-tighter">
+                    <span class="text-grad-warm">A</span><span class="text-white/90">rzoo</span>
+                </a>
+                <div class="hidden md:flex items-center gap-10">
+                    <a href="#about" class="nav-link text-[13px] font-medium tracking-wider uppercase text-neutral-400 hover:text-white transition-colors duration-300">About</a>
+                    <a href="#skills" class="nav-link text-[13px] font-medium tracking-wider uppercase text-neutral-400 hover:text-white transition-colors duration-300">Skills</a>
+                    <a href="#education" class="nav-link text-[13px] font-medium tracking-wider uppercase text-neutral-400 hover:text-white transition-colors duration-300">Education</a>
+                    <a href="#projects" class="nav-link text-[13px] font-medium tracking-wider uppercase text-neutral-400 hover:text-white transition-colors duration-300">Work</a>
+                    <a href="#contact" class="nav-link text-[13px] font-medium tracking-wider uppercase text-neutral-400 hover:text-white transition-colors duration-300">Contact</a>
+                    <a href="#contact" class="btn-shimmer ml-2 px-6 py-2.5 bg-white text-black text-[13px] font-semibold tracking-wide rounded-full hover:bg-neutral-100 active:scale-95 transition-all duration-200">
+                        Say Hello
+                    </a>
+                </div>
+                <button id="menuBtn" onclick="toggleMenu()" class="md:hidden relative z-50 w-10 h-10 flex flex-col items-center justify-center gap-[5px]">
+                    <span id="b1" class="w-6 h-[2px] bg-white rounded-full transition-all duration-400 origin-center"></span>
+                    <span id="b2" class="w-5 h-[2px] bg-white rounded-full transition-all duration-400"></span>
+                    <span id="b3" class="w-6 h-[2px] bg-white rounded-full transition-all duration-400 origin-center"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobMenu" class="mob-menu fixed inset-0 z-[999] bg-brand-black/98 backdrop-blur-2xl flex flex-col items-center justify-center gap-6">
+        <a href="#about" onclick="toggleMenu()" class="text-4xl font-bold tracking-tight text-neutral-300 hover:text-white transition-colors">About</a>
+        <a href="#skills" onclick="toggleMenu()" class="text-4xl font-bold tracking-tight text-neutral-300 hover:text-white transition-colors">Skills</a>
+        <a href="#education" onclick="toggleMenu()" class="text-4xl font-bold tracking-tight text-neutral-300 hover:text-white transition-colors">Education</a>
+        <a href="#projects" onclick="toggleMenu()" class="text-4xl font-bold tracking-tight text-neutral-300 hover:text-white transition-colors">Work</a>
+        <a href="#contact" onclick="toggleMenu()" class="text-4xl font-bold tracking-tight text-neutral-300 hover:text-white transition-colors">Contact</a>
+        <a href="#contact" onclick="toggleMenu()" class="mt-6 px-10 py-4 bg-white text-black text-base font-semibold tracking-wide rounded-full">Say Hello</a>
+    </div>
+
+    <!-- ============ HERO ============ -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <!-- BG Image -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://picsum.photos/seed/arzoo-hero-dark-elegant/1920/1080.jpg" alt="" class="w-full h-full object-cover opacity-25 scale-110" id="heroBg">
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/70 to-brand-black/40"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-brand-black/50 via-transparent to-brand-black"></div>
+        </div>
+
+        <!-- Decorative blobs -->
+        <div class="absolute top-20 right-[10%] w-80 h-80 bg-purple-600/8 rounded-full blur-[100px] anim-float"></div>
+        <div class="absolute bottom-20 left-[5%] w-64 h-64 bg-cyan-500/8 rounded-full blur-[80px] anim-float-slow"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] md:w-[600px] md:h-[600px] anim-spin-slow opacity-[0.04]">
+            <svg viewBox="0 0 600 600" fill="none"><circle cx="300" cy="300" r="290" stroke="url(#hg)" stroke-width="0.6" stroke-dasharray="10 6"/><circle cx="300" cy="300" r="240" stroke="url(#hg)" stroke-width="0.4" stroke-dasharray="4 8"/><defs><linearGradient id="hg" x1="0" y1="0" x2="600" y2="600"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+        </div>
+
+        <!-- Blob shape -->
+        <div class="absolute top-1/4 left-[15%] w-32 h-32 bg-gradient-to-br from-purple-600/15 to-cyan-500/10 anim-blob blur-sm"></div>
+
+        <!-- Content -->
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto pt-16">
+            <div class="anim-fade-up">
+                <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full glass text-[11px] font-bold tracking-[0.2em] uppercase text-neutral-400 mb-10">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span>
+                    </span>
+                    Welcome to my world
+                </div>
+            </div>
+
+            <h1 class="anim-fade-up d2 text-[clamp(3rem,10vw,9rem)] font-bold tracking-[-0.05em] leading-[0.85] mb-8">
+                <span class="text-grad">I'm</span><br>
+                <span class="text-grad-warm">Arzoo</span>
+            </h1>
+
+            <p class="anim-fade-up d4 text-base md:text-lg font-light text-neutral-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+                A dreamer, learner, and creator from <span class="text-white/80 font-normal">Nurpur Bedi</span> — on a journey to turn passion into purpose and ideas into impact.
+            </p>
+
+            <div class="anim-fade-up d6 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#projects" class="group btn-shimmer px-8 py-4 bg-white text-black text-sm font-semibold tracking-wide rounded-full hover:bg-neutral-100 active:scale-95 transition-all duration-200 flex items-center gap-2.5">
+                    Explore My Work
+                    <span class="iconify group-hover:translate-x-1 transition-transform duration-300" data-icon="lucide:arrow-right" data-width="16"></span>
+                </a>
+                <a href="#about" class="group px-8 py-4 glass rounded-full text-sm font-medium tracking-wide text-neutral-300 hover:text-white hover:border-purple-500/30 transition-all duration-300 flex items-center gap-2.5">
+                    <span class="iconify text-purple-400" data-icon="lucide:sparkles" data-width="16"></span>
+                    Know More
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 anim-fade-up d8 flex flex-col items-center gap-3">
+            <span class="text-[10px] font-bold tracking-[0.25em] uppercase text-neutral-600">Scroll</span>
+            <div class="w-5 h-8 rounded-full border border-neutral-700 flex items-start justify-center p-1.5">
+                <div class="w-1 h-2 bg-purple-500 rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="relative py-5 border-y border-white/5 overflow-hidden bg-brand-dark">
+        <div class="flex anim-marquee whitespace-nowrap">
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Dreamer</span><span class="mx-3 text-purple-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Learner</span><span class="mx-3 text-cyan-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Creator</span><span class="mx-3 text-purple-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Thinker</span><span class="mx-3 text-cyan-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Believer</span><span class="mx-3 text-purple-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Achiever</span><span class="mx-3 text-cyan-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Dreamer</span><span class="mx-3 text-purple-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Learner</span><span class="mx-3 text-cyan-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Creator</span><span class="mx-3 text-purple-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Thinker</span><span class="mx-3 text-cyan-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Believer</span><span class="mx-3 text-purple-700">✦</span>
+            <span class="mx-10 text-sm font-bold tracking-[0.2em] uppercase text-neutral-700">Achiever</span><span class="mx-3 text-cyan-700">✦</span>
+        </div>
+    </div>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="about" class="relative py-28 md:py-36 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-20 items-center">
+                <!-- Left: Image -->
+                <div class="lg:col-span-5 rv-l">
+                    <div class="relative group">
+                        <div class="absolute -inset-6 bg-gradient-to-br from-purple-600/15 via-transparent to-cyan-500/15 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5]">
+                            <img src="https://picsum.photos/seed/arzoo-portrait-studio/600/750.jpg" alt="Arzoo" class="w-full h-full object-cover hero-img">
+                            <div class="absolute inset-0 img-overlay"></div>
+                            <!-- Floating badge -->
+                            <div class="absolute bottom-5 left-5 right-5">
+                                <div class="glass rounded-xl px-5 py-3.5 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-purple-600/20 flex items-center justify-center">
+                                            <span class="iconify text-purple-400" data-icon="lucide:heart" data-width="18"></span>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-semibold text-white">Passionate</p>
+                                            <p class="text-[10px] text-neutral-500">About everything I do</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                                        <span class="iconify text-green-400" data-icon="lucide:check" data-width="14"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Corner accents -->
+                        <div class="absolute -top-4 -left-4 w-20 h-20 border-t-2 border-l-2 border-purple-600/30 rounded-tl-3xl"></div>
+                        <div class="absolute -bottom-4 -right-4 w-20 h-20 border-b-2 border-r-2 border-cyan-500/30 rounded-br-3xl"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Content -->
+                <div class="lg:col-span-7 rv-r">
+                    <span class="text-[11px] font-bold tracking-[0.25em] uppercase text-purple-500 mb-5 block flex items-center gap-2">
+                        <span class="w-8 h-px bg-purple-600"></span> About Me
+                    </span>
+                    <h2 class="text-3xl md:text-5xl font-bold tracking-tight text-grad leading-[1.1] mb-7">
+                        Curious soul with a<br>love for growth
+                    </h2>
+                    <div class="space-y-5 text-neutral-400 font-light leading-[1.8] text-[15px]">
+                        <p>
+                            Namaste! I'm <span class="text-white font-medium">Arzoo</span>, a spirited student and creative mind from <span class="text-white font-medium">Nurpur Bedi, Punjab</span>. I believe that every day is a chance to learn something new and become a better version of myself.
+                        </p>
+                        <p>
+                            I'm currently studying at <span class="text-white font-medium">Government Girls Senior Secondary Smart School, Nurpur Bedi</span> — where I'm not just building an academic foundation but also exploring my creative potential, developing new skills, and preparing for an exciting future.
+                        </p>
+                        <p>
+                            From academics to extracurriculars, I bring enthusiasm, dedication, and a positive attitude to everything. I dream big and work hard to turn those dreams into reality.
+                        </p>
+                    </div>
+
+                    <!-- Stats row -->
+                    <div class="grid grid-cols-3 gap-4 mt-10">
+                        <div class="text-center p-4 glass rounded-xl glass-hover transition-all duration-500">
+                            <p class="text-2xl md:text-3xl font-bold text-grad-purple counter" data-target="10">0</p>
+                            <p class="text-[10px] font-bold tracking-wider uppercase text-neutral-500 mt-1">Projects Done</p>
+                        </div>
+                        <div class="text-center p-4 glass rounded-xl glass-hover transition-all duration-500">
+                            <p class="text-2xl md:text-3xl font-bold text-grad-purple counter" data-target="5">0</p>
+                            <p class="text-[10px] font-bold tracking-wider uppercase text-neutral-500 mt-1">Skills Learned</p>
+                        </div>
+                        <div class="text-center p-4 glass rounded-xl glass-hover transition-all duration-500">
+                            <p class="text-2xl md:text-3xl font-bold text-grad-purple counter" data-target="100">0</p>
+                            <p class="text-[10px] font-bold tracking-wider uppercase text-neutral-500 mt-1">% Dedication</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section id="skills" class="relative py-28 md:py-36 px-6 bg-brand-dark">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-purple-600/25 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-500/25 to-transparent"></div>
+        <!-- BG glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/5 rounded-full blur-[120px]"></div>
+
+        <div class="max-w-7xl mx-auto relative">
+            <div class="text-center mb-20 rv">
+                <span class="text-[11px] font-bold tracking-[0.25em] uppercase text-purple-500 mb-5 block">Abilities</span>
+                <h2 class="text-3xl md:text-5xl font-bold tracking-tight text-grad">Skills & Strengths</h2>
+                <p class="text-neutral-500 font-light mt-5 max-w-md mx-auto text-sm">A blend of creativity, communication, and technical curiosity that defines how I work.</p>
+            </div>
+
+            <!-- Skill Cards with circular progress -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger rv" id="skillGrid">
+                <!-- Skill 1 -->
+                <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift text-center group">
+                    <div class="relative w-24 h-24 mx-auto mb-5">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" stroke="#262626" stroke-width="6" fill="none"/>
+                            <circle cx="50" cy="50" r="42" stroke="url(#sg1)" stroke-width="6" fill="none"
+                                    stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" class="skill-ring" data-offset="40"/>
+                            <defs><linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-lg font-bold text-white">85%</span>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold tracking-tight mb-1.5">Creativity</h3>
+                    <p class="text-xs text-neutral-500 font-light leading-relaxed">Art, design thinking & visual expression</p>
+                </div>
+
+                <!-- Skill 2 -->
+                <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift text-center group">
+                    <div class="relative w-24 h-24 mx-auto mb-5">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" stroke="#262626" stroke-width="6" fill="none"/>
+                            <circle cx="50" cy="50" r="42" stroke="url(#sg2)" stroke-width="6" fill="none"
+                                    stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" class="skill-ring" data-offset="66"/>
+                            <defs><linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06b6d4"/><stop offset="1" stop-color="#67e8f9"/></linearGradient></defs>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-lg font-bold text-white">75%</span>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold tracking-tight mb-1.5">Communication</h3>
+                    <p class="text-xs text-neutral-500 font-light leading-relaxed">Clear expression & active listening</p>
+                </div>
+
+                <!-- Skill 3 -->
+                <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift text-center group">
+                    <div class="relative w-24 h-24 mx-auto mb-5">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" stroke="#262626" stroke-width="6" fill="none"/>
+                            <circle cx="50" cy="50" r="42" stroke="url(#sg3)" stroke-width="6" fill="none"
+                                    stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" class="skill-ring" data-offset="79"/>
+                            <defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f472b6"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-lg font-bold text-white">70%</span>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold tracking-tight mb-1.5">Digital Skills</h3>
+                    <p class="text-xs text-neutral-500 font-light leading-relaxed">Computer literacy & online tools</p>
+                </div>
+
+                <!-- Skill 4 -->
+                <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift text-center group">
+                    <div class="relative w-24 h-24 mx-auto mb-5">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" stroke="#262626" stroke-width="6" fill="none"/>
+                            <circle cx="50" cy="50" r="42" stroke="url(#sg4)" stroke-width="6" fill="none"
+                                    stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" class="skill-ring" data-offset="27"/>
+                            <defs><linearGradient id="sg4" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4ade80"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-lg font-bold text-white">90%</span>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold tracking-tight mb-1.5">Teamwork</h3>
+                    <p class="text-xs text-neutral-500 font-light leading-relaxed">Collaboration & mutual support</p>
+                </div>
+            </div>
+
+            <!-- Tags -->
+            <div class="stagger rv mt-14 flex flex-wrap justify-center gap-3" id="tagCloud">
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Leadership</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Time Management</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Adaptability</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Public Speaking</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Writing</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Research</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-defaultCritical Thinking</span>
+                <span class="px-4 py-2.5 glass rounded-full text-xs font-medium text-neutral-400 hover:text-white hover:border-purple-500/40 transition-all duration-300 cursor-default">Empathy</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ EDUCATION ============ -->
+    <section id="education" class="relative py-28 md:py-36 px-6 overflow-hidden">
+        <!-- BG decorative -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-purple-600/5 rounded-full blur-[100px]"></div>
+
+        <div class="max-w-5xl mx-auto relative">
+            <div class="text-center mb-20 rv">
+                <span class="text-[11px] font-bold tracking-[0.25em] uppercase text-purple-500 mb-5 block">Journey</span>
+                <h2 class="text-3xl md:text-5xl font-bold tracking-tight text-grad">Education Path</h2>
+            </div>
+
+            <!-- Timeline -->
+            <div class="relative">
+                <!-- Center line -->
+                <div class="absolute left-6 md:left-1/2 md:-translate-x-1/2 top-0 bottom-0 w-[2px]">
+                    <div class="w-full h-full bg-gradient-to-b from-purple-600 via-cyan-500 to-green-400 rounded-full" style="background-size:100% 200%; animation: shimmer 4s linear infinite;"></div>
+                </div>
+
+                <!-- Item 1 -->
+                <div class="relative flex flex-col md:flex-row items-start mb-16 rv-l">
+                    <div class="md:w-1/2 md:pr-16 md:text-right pl-16 md:pl-0">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-600/10 border border-purple-600/20 mb-3">
+                            <span class="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse"></span>
+                            <span class="text-[10px] font-bold tracking-widest uppercase text-purple-400">Current</span>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold tracking-tight mb-2">Senior Secondary</h3>
+                        <p class="text-sm text-neutral-400 font-light leading-relaxed">
+                            Actively pursuing my senior secondary education with focus, curiosity, and a goal to excel in both academics and personal development.
+                        </p>
+                    </div>
+                    <!-- Dot -->
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-brand-black border-[3px] border-purple-500 z-10 top-1 anim-pulse-glow"></div>
+                    <div class="md:w-1/2 md:pl-16 pl-16 mt-4 md:mt-0">
+                        <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-purple-600/15 flex items-center justify-center">
+                                    <span class="iconify text-purple-400" data-icon="lucide:school" data-width="18"></span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white leading-tight">Govt. Girls Sr. Sec. Smart School</p>
+                                    <p class="text-[11px] text-neutral-500">Nurpur Bedi, Punjab</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-400">Active Learning</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-400">Smart Classroom</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="relative flex flex-col md:flex-row-reverse items-start mb-16 rv-r">
+                    <div class="md:w-1/2 md:pl-16 md:text-left pl-16">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 mb-3">
+                            <span class="w-1.5 h-1.5 bg-cyan-400 rounded-full"></span>
+                            <span class="text-[10px] font-bold tracking-widest uppercase text-cyan-400">Completed</span>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold tracking-tight mb-2">Secondary Education</h3>
+                        <p class="text-sm text-neutral-400 font-light leading-relaxed">
+                            Successfully completed secondary schooling with strong performance, building a solid academic base across all core subjects.
+                        </p>
+                    </div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-brand-black border-[3px] border-cyan-500 z-10 top-1"></div>
+                    <div class="md:w-1/2 md:pr-16 pl-16 md:pl-0 mt-4 md:mt-0">
+                        <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/15 flex items-center justify-center">
+                                    <span class="iconify text-cyan-400" data-icon="lucide:book-open" data-width="18"></span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white leading-tight">Govt. Girls Sr. Sec. Smart School</p>
+                                    <p class="text-[11px] text-neutral-500">Nurpur Bedi, Punjab</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-400">Foundation Built</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-400">All Subjects</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="relative flex flex-col md:flex-row items-start rv-l">
+                    <div class="md:w-1/2 md:pr-16 md:text-right pl-16 md:pl-0">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 mb-3">
+                            <span class="w-1.5 h-1.5 bg-green-400 rounded-full"></span>
+                            <span class="text-[10px] font-bold tracking-widest uppercase text-green-400">Beginning</span>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold tracking-tight mb-2">Primary Education</h3>
+                        <p class="text-sm text-neutral-400 font-light leading-relaxed">
+                            Where the journey began — developing the love for learning, making friends, and discovering my interests.
+                        </p>
+                    </div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-brand-black border-[3px] border-green-400 z-10 top-1"></div>
+                    <div class="md:w-1/2 md:pl-16 pl-16 mt-4 md:mt-0">
+                        <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-green-500/15 flex items-center justify-center">
+                                    <span class="iconify text-green-400" data-icon="lucide:star" data-width="18"></span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white leading-tight">First Steps</p>
+                                    <p class="text-[11px] text-neutral-500">Nurpur Bedi, Punjab</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-400">Curiosity Sparked</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-400">Joy of Learning</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section id="projects" class="relative py-28 md:py-36 px-6 bg-brand-dark">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-purple-600/25 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-500/25 to-transparent"></div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 rv">
+                <span class="text-[11px] font-bold tracking-[0.25em] uppercase text-purple-500 mb-5 block">Portfolio</span>
+                <h2 class="text-3xl md:text-5xl font-bold tracking-tight text-grad">My Creative Work</h2>
+                <p class="text-neutral-500 font-light mt-5 max-w-lg mx-auto text-sm">Projects that reflect my passion, learning journey, and creative spirit.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="rv-s group">
+                    <div class="glass rounded-2xl overflow-hidden glass-hover transition-all duration-500 card-lift">
+                        <div class="relative overflow-hidden aspect-[16/10]">
+                            <img src="https://picsum.photos/seed/arzoo-proj-poster/800/500.jpg" alt="Project" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                            <div class="absolute top-4 right-4 w-10 h-10 rounded-full glass flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                <span class="iconify text-white" data-icon="lucide:arrow-up-right" data-width="16"></span>
+                            </div>
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 glass rounded-full text-[10px] font-bold tracking-wider uppercase text-purple-300">Design</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold tracking-tight mb-2 group-hover:text-purple-400 transition-colors duration-300">Awareness Poster Series</h3>
+                            <p class="text-sm text-neutral-400 font-light leading-relaxed mb-5">Designed a set of impactful posters for school events promoting education, cleanliness, and women empowerment.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Canva</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Typography</span>
+                                </div>
+                                <span class="iconify text-neutral-600 group-hover:text-purple-400 group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-right" data-width="16"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="rv-s group" style="transition-delay:150ms;">
+                    <div class="glass rounded-2xl overflow-hidden glass-hover transition-all duration-500 card-lift">
+                        <div class="relative overflow-hidden aspect-[16/10]">
+                            <img src="https://picsum.photos/seed/arzoo-proj-science/800/500.jpg" alt="Project" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                            <div class="absolute top-4 right-4 w-10 h-10 rounded-full glass flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                <span class="iconify text-white" data-icon="lucide:arrow-up-right" data-width="16"></span>
+                            </div>
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 glass rounded-full text-[10px] font-bold tracking-wider uppercase text-cyan-300">Science</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold tracking-tight mb-2 group-hover:text-cyan-400 transition-colors duration-300">Science Fair Model</h3>
+                            <p class="text-sm text-neutral-400 font-light leading-relaxed mb-5">Created a working science model demonstrating solar energy applications, presented at the annual school science exhibition.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Research</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Model Making</span>
+                                </div>
+                                <span class="iconify text-neutral-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-right" data-width="16"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="rv-s group" style="transition-delay:0ms;">
+                    <div class="glass rounded-2xl overflow-hidden glass-hover transition-all duration-500 card-lift">
+                        <div class="relative overflow-hidden aspect-[16/10]">
+                            <img src="https://picsum.photos/seed/arzoo-proj-writing/800/500.jpg" alt="Project" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                            <div class="absolute top-4 right-4 w-10 h-10 rounded-full glass flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                <span class="iconify text-white" data-icon="lucide:arrow-up-right" data-width="16"></span>
+                            </div>
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 glass rounded-full text-[10px] font-bold tracking-wider uppercase text-pink-300">Writing</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold tracking-tight mb-2 group-hover:text-pink-400 transition-colors duration-300">Essay & Poetry Collection</h3>
+                            <p class="text-sm text-neutral-400 font-light leading-relaxed mb-5">Composed a collection of essays and poems on themes of nature, girl empowerment, and dreams — appreciated by teachers and peers.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Hindi</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">English</span>
+                                </div>
+                                <span class="iconify text-neutral-600 group-hover:text-pink-400 group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-right" data-width="16"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="rv-s group" style="transition-delay:150ms;">
+                    <div class="glass rounded-2xl overflow-hidden glass-hover transition-all duration-500 card-lift">
+                        <div class="relative overflow-hidden aspect-[16/10]">
+                            <img src="https://picsum.photos/seed/arzoo-proj-culture/800/500.jpg" alt="Project" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                            <div class="absolute top-4 right-4 w-10 h-10 rounded-full glass flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                <span class="iconify text-white" data-icon="lucide:arrow-up-right" data-width="16"></span>
+                            </div>
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 glass rounded-full text-[10px] font-bold tracking-wider uppercase text-amber-300">Cultural</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold tracking-tight mb-2 group-hover:text-amber-400 transition-colors duration-300">Annual Day Performance</h3>
+                            <p class="text-sm text-neutral-400 font-light leading-relaxed mb-5">Participated in and helped coordinate cultural performances for the school annual day, including dance and drama segments.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Dance</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-neutral-800/80 text-[10px] font-medium text-neutral-500">Coordination</span>
+                                </div>
+                                <span class="iconify text-neutral-600 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" data-icon="lucide:arrow-right" data-width="16"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ QUOTE ============ -->
+    <section class="relative py-28 md:py-36 px-6 overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-600/5 rounded-full blur-[120px]"></div>
+        </div>
+        <div class="max-w-3xl mx-auto text-center rv relative">
+            <div class="w-16 h-16 rounded-2xl bg-purple-600/10 flex items-center justify-center mx-auto mb-8 anim-float">
+                <span class="iconify text-purple-500" data-icon="lucide:quote" data-width="28"></span>
+            </div>
+            <blockquote class="text-2xl md:text-4xl font-light tracking-tight leading-[1.3] text-neutral-300 mb-8">
+                "The future belongs to those who <span class="text-grad-warm font-medium">believe</span> in the beauty of their <span class="text-grad-warm font-medium">dreams</span>."
+            </blockquote>
+            <div class="flex items-center justify-center gap-3">
+                <div class="w-8 h-px bg-neutral-700"></div>
+                <cite class="text-sm font-medium text-neutral-500 not-italic">Eleanor Roosevelt</cite>
+                <div class="w-8 h-px bg-neutral-700"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="relative py-28 md:py-36 px-6 bg-brand-dark">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-purple-600/25 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-500/25 to-transparent"></div>
+
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-20 rv">
+                <span class="text-[11px] font-bold tracking-[0.25em] uppercase text-purple-500 mb-5 block">Get in Touch</span>
+                <h2 class="text-3xl md:text-5xl font-bold tracking-tight text-grad">Let's Connect</h2>
+                <p class="text-neutral-500 font-light mt-5 max-w-md mx-auto text-sm">I'd love to hear from you — whether it's feedback, opportunities, or just a friendly hello!</p>
+            </div>
+
+            <div class="grid lg:grid-cols-5 gap-10">
+                <!-- Info Side -->
+                <div class="lg:col-span-2 space-y-5 rv-l">
+                    <a href="mailto:arzoosharmanpb2007@gmail.com" class="block glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-600/10 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-600/20 transition-colors">
+                                <span class="iconify text-purple-400" data-icon="lucide:mail" data-width="20"></span>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-1">Email</p>
+                                <p class="text-sm text-white font-medium leading-snug break-all">arzoosharmanpb2007@gmail.com</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-cyan-500/20 transition-colors">
+                                <span class="iconify text-cyan-400" data-icon="lucide:map-pin" data-width="20"></span>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-1">Location</p>
+                                <p class="text-sm text-white font-medium">Nurpur Bedi, Punjab, India</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-2xl p-6 glass-hover transition-all duration-500 card-lift group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-green-500/20 transition-colors">
+                                <span class="iconify text-green-400" data-icon="lucide:zap" data-width="20"></span>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-1">Status</p>
+                                <p class="text-sm text-white font-medium flex items-center gap-2">
+                                    Open to opportunities
+                                    <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Socials -->
+                    <div class="pt-3">
+                        <p class="text-[10px] font-bold tracking-widest uppercase text-neutral-600 mb-4">Find me on</p>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-12 h-12 glass rounded-xl flex items-center justify-center text-neutral-500 hover:text-purple-400 hover:border-purple-500/30 transition-all duration-300">
+                                <span class="iconify" data-icon="lucide:instagram" data-width="18"></span>
+                            </a>
+                            <a href="#" class="w-12 h-12 glass rounded-xl flex items-center justify-center text-neutral-500 hover:text-purple-400 hover:border-purple-500/30 transition-all duration-300">
+                                <span class="iconify" data-icon="lucide:linkedin" data-width="18"></span>
+                            </a>
+                            <a href="#" class="w-12 h-12 glass rounded-xl flex items-center justify-center text-neutral-500 hover:text-purple-400 hover:border-purple-500/30 transition-all duration-300">
+                                <span class="iconify" data-icon="lucide:twitter" data-width="18"></span>
+                            </a>
+                            <a href="mailto:arzoosharmanpb2007@gmail.com" class="w-12 h-12 glass rounded-xl flex items-center justify-center text-neutral-500 hover:text-purple-400 hover:border-purple-500/30 transition-all duration-300">
+                                <span class="iconify" data-icon="lucide:mail" data-width="18"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Side -->
+                <div class="lg:col-span-3 rv-r">
+                    <form id="cForm" class="glass rounded-2xl p-8 md:p-10 space-y-6">
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-2.5">Your Name</label>
+                                <input type="text" required placeholder="Your full name"
+                                       class="w-full bg-neutral-900/60 border border-white/5 rounded-xl px-4 py-3.5 text-sm text-white placeholder-neutral-600 focus:border-purple-500/50 focus:outline-none focus:ring-1 focus:ring-purple-500/20 transition-all duration-300">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-2.5">Your Email</label>
+                                <input type="email" required placeholder="you@example.com"
+                                       class="w-full bg-neutral-900/60 border border-white/5 rounded-xl px-4 py-3.5 text-sm text-white placeholder-neutral-600 focus:border-purple-500/50 focus:outline-none focus:ring-1 focus:ring-purple-500/20 transition-all duration-300">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-2.5">Subject</label>
+                            <input type="text" required placeholder="What's this about?"
+                                   class="w-full bg-neutral-900/60 border border-white/5 rounded-xl px-4 py-3.5 text-sm text-white placeholder-neutral-600 focus:border-purple-500/50 focus:outline-none focus:ring-1 focus:ring-purple-500/20 transition-all duration-300">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold tracking-widest uppercase text-neutral-500 mb-2.5">Message</label>
+                            <textarea required rows="5" placeholder="Write your message here..."
+                                      class="w-full bg-neutral-900/60 border border-white/5 rounded-xl px-4 py-3.5 text-sm text-white placeholder-neutral-600 focus:border-purple-500/50 focus:outline-none focus:ring-1 focus:ring-purple-500/20 transition-all duration-300 resize-none"></textarea>
+                        </div>
+                        <button type="submit" id="subBtn"
+                                class="w-full btn-shimmer px-8 py-4 bg-white text-black text-sm font-semibold tracking-wide rounded-xl hover:bg-neutral-100 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2.5">
+                            <span id="sTxt">Send Message</span>
+                            <span id="sLoad" class="hidden"><svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg></span>
+                            <span class="iconify" id="sIcon" data-icon="lucide:send" data-width="15"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="relative py-10 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5">
+            <a href="#hero" class="text-xl font-bold tracking-tighter">
+                <span class="text-grad-warm">A</span><span class="text-white/80">rzoo</span>
+            </a>
+            <p class="text-xs text-neutral-600 font-light text-center">
+                © 2025 Arzoo · Made with <span class="iconify inline text-pink-500/60" data-icon="lucide:heart" data-width="11"></span> & determination
+            </p>
+            <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="group flex items-center gap-2 text-xs text-neutral-600 hover:text-white transition-colors">
+                Back to top
+                <span class="iconify group-hover:-translate-y-1 transition-transform" data-icon="lucide:chevron-up" data-width="14"></span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ============ SCRIPTS ============ -->
+    <script>
+        // ---- Custom Cursor ----
+        const cD = document.getElementById('cDot'), cR = document.getElementById('cRing');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cD.style.left = mx - 3 + 'px'; cD.style.top = my - 3 + 'px'; });
+        (function aR() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; cR.style.left = rx - 18 + 'px'; cR.style.top = ry - 18 + 'px'; requestAnimationFrame(aR); })();
+        document.querySelectorAll('a,button,input,textarea').forEach(el => {
+            el.addEventListener('mouseenter', () => { cR.style.width = '52px'; cR.style.height = '52px'; cR.style.borderColor = 'rgba(124,58,237,0.7)'; });
+            el.addEventListener('mouseleave', () => { cR.style.width = '36px'; cR.style.height = '36px'; cR.style.borderColor = 'rgba(124,58,237,0.4)'; });
+        });
+
+        // ---- Mobile Menu ----
+        let mOpen = false;
+        function toggleMenu() {
+            mOpen = !mOpen;
+            const m = document.getElementById('mobMenu'), b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), b3 = document.getElementById('b3');
+            if (mOpen) {
+                m.classList.add('open'); b1.style.transform = 'rotate(45deg) translateY(6px)'; b2.style.opacity = '0'; b3.style.transform = 'rotate(-45deg) translateY(-6px)';
+                document.body.style.overflow = 'hidden';
+            } else {
+                m.classList.remove('open'); b1.style.transform = ''; b2.style.opacity = '1'; b3.style.transform = '';
+                document.body.style.overflow = '';
+            }
+        }
+
+        // ---- Navbar scroll ----
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 60) { nav.classList.add('glass'); nav.style.borderBottom = '1px solid rgba(255,255,255,0.04)'; }
+            else { nav.classList.remove('glass'); nav.style.borderBottom = 'none'; }
+        });
+
+        // ---- Scroll Reveal ----
+        const rvEls = document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-s,.stagger');
+        const rvObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); } });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        rvEls.forEach(el => rvObs.observe(el));
+
+        // ---- Skill Rings ----
+        const sRings = document.querySelectorAll('.skill-ring');
+        const srObs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.style.strokeDashoffset = e.target.dataset.offset; }
+            });
+        }, { threshold: 0.5 });
+        sRings.forEach(r => srObs.observe(r));
+
+        // ---- Counter Animation ----
+        const counters = document.querySelectorAll('.counter');
+        const cObs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting && !e.target.dataset.counted) {
+                    e.target.dataset.counted = 'true';
+                    const target = +e.target.dataset.target;
+                    let current = 0;
+                    const step = Math.max(1, Math.floor(target / 40));
+                    const timer = setInterval(() => {
+                        current += step;
+                        if (current >= target) { current = target; clearInterval(timer); }
+                        e.target.textContent = current + (target === 100 ? '%' : '+');
+                    }, 40);
+                }
+            });
+        }, { threshold: 0.5 });
+        counters.forEach(c => cObs.observe(c));
+
+        // ---- Contact Form ----
+        const cForm = document.getElementById('cForm'), subBtn = document.getElementById('subBtn');
+        const sTxt = document.getElementById('sTxt'), sLoad = document.getElementById('sLoad'), sIcon = document.getElementById('sIcon');
+        const toast = document.getElementById('toast'), tMsg = document.getElementById('toastMsg');
+
+        cForm.addEventListener('submit', e => {
+            e.preventDefault();
+            sTxt.textContent = 'Sending...'; sLoad.classList.remove('hidden'); sIcon.classList.add('hidden');
+            subBtn.disabled = true; subBtn.style.opacity = '0.6';
+            setTimeout(() => {
+                sTxt.textContent = 'Send Message'; sLoad.classList.add('hidden'); sIcon.classList.remove('hidden');
+                subBtn.disabled = false; subBtn.style.opacity = '1';
+                cForm.reset();
+                tMsg.textContent = 'Message sent successfully! I\'ll reply soon 💜';
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 4500);
+            }, 2000);
+        });
+
+        // ---- Active Nav ----
+        const secs = document.querySelectorAll('section[id]'), nLinks = document.querySelectorAll('.nav-link');
+        window.addEventListener('scroll', () => {
+            let cur = '';
+            secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+            nLinks.forEach(l => {
+                l.classList.remove('active', 'text-white'); l.classList.add('text-neutral-400');
+                if (l.getAttribute('href') === '#' + cur) { l.classList.add('active', 'text-white'); l.classList.remove('text-neutral-400'); }
+            });
+        });
+
+        // ---- Smooth scroll ----
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function(e) { e.preventDefault(); const t = document.querySelector(this.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        });
+
+        // ---- Hero parallax ----
+        const heroBg = document.getElementById('heroBg');
+        window.addEventListener('scroll', () => {
+            if (heroBg) heroBg.style.transform = `scale(1.1) translateY(${window.scrollY * 0.2}px)`;
+        });
+    </script>
+</body>
+</html>
